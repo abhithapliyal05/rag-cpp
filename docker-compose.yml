@@ -1,0 +1,62 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_PASSWORD: devpassword
+      POSTGRES_DB: ragdb
+    volumes:
+      - ./docker/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  llama-embed:
+    image: ghcr.io/ggml-org/llama.cpp:server
+    volumes:
+      - ./models:/models
+    command: >
+      --model /models/bge-small-en-v1.5-q8_0.gguf
+      --embeddings --pooling cls -c 512
+      --host 0.0.0.0 --port 8080
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  llama-rerank:
+    image: ghcr.io/ggml-org/llama.cpp:server
+    volumes:
+      - ./models:/models
+    command: >
+      --model /models/bge-reranker-v2-m3-q8_0.gguf
+      --reranking --pooling rank -c 2048
+      --host 0.0.0.0 --port 8080
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  rag-server:
+    build: .
+    ports:
+      - "8090:8090"
+    environment:
+      DATABASE_URL: "host=postgres port=5432 dbname=ragdb user=postgres password=devpassword"
+      EMBED_SERVER_URL: "http://llama-embed:8080"
+      RERANK_SERVER_URL: "http://llama-rerank:8080"
+      GEMINI_API_KEY: "${GEMINI_API_KEY}"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      llama-embed:
+        condition: service_healthy
+      llama-rerank:
+        condition: service_healthy
+
+volumes:
+  pgdata:

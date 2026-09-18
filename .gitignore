@@ -1,0 +1,5 @@
+vendor/
+build/
+models/
+*.gguf
+*-debug.txt

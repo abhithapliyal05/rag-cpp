@@ -1,0 +1,1 @@
+& "$PSScriptRoot\vendor\llama.cpp\build\bin\Release\llama-server.exe" -m "$PSScriptRoot\models\bge-reranker-v2-m3-q8_0.gguf" --reranking --pooling rank -c 2048 --port 8081

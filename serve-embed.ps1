@@ -1,0 +1,1 @@
+& "$PSScriptRoot\vendor\llama.cpp\build\bin\Release\llama-server.exe" -m "$PSScriptRoot\models\bge-small-en-v1.5-q8_0.gguf" --embeddings --pooling cls -c 512 --port 8080

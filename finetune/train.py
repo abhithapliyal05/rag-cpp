@@ -58,7 +58,10 @@ def main():
     parser.add_argument("--trial", type=int, default=0, help="stop after this many steps and report speed")
     parser.add_argument("--max-seq-length", type=int, default=512)
     parser.add_argument("--resume", action="store_true", help="continue from the last checkpoint")
+    # The library default is 0.05; the bge model card says it was trained with 0.01.
+    parser.add_argument("--temperature", type=float, default=0.05)
     args = parser.parse_args()
+    name = f"bge-small-fiqa-{args.epochs}ep-{args.max_seq_length}-t{args.temperature}"
 
     set_seed(SEED)
     pairs = training_pairs()
@@ -70,7 +73,7 @@ def main():
     model.max_seq_length = args.max_seq_length
 
     training_args = SentenceTransformerTrainingArguments(
-        output_dir=str(OUTPUT_DIR),
+        output_dir=str(OUTPUT_DIR / f"{name}-checkpoints"),
         num_train_epochs=args.epochs,
         max_steps=args.trial or -1,
         per_device_train_batch_size=BATCH_SIZE,
@@ -98,7 +101,7 @@ def main():
         train_dataset=pairs,
         # For each question, its passage is the right answer and the other
         # passages in the batch are the wrong ones.
-        loss=MultipleNegativesRankingLoss(model),
+        loss=MultipleNegativesRankingLoss(model, scale=1 / args.temperature),
         callbacks=[timer],
     )
     trainer.train(resume_from_checkpoint=args.resume or None)
@@ -110,7 +113,7 @@ def main():
         print(f"max_seq_length {args.max_seq_length}: {seconds:.1f} s per step, "
               f"about {seconds * steps_per_epoch / 60:.0f} min per epoch")
     else:
-        final = OUTPUT_DIR / f"bge-small-fiqa-{args.epochs}ep-{args.max_seq_length}"
+        final = OUTPUT_DIR / name
         model.save_pretrained(str(final))
         print(f"saved tuned model to {final}")
 

@@ -1,0 +1,19 @@
+{
+  "model": "runs/bge-small-fiqa-1ep-256-t0.01",
+  "model_revision": null,
+  "dataset_revisions": {
+    "BeIR/fiqa": "979c07a7cb5ccc6ca009792241fa1250b98055dd",
+    "BeIR/fiqa-qrels": "252958f2d646e22cab6d0c72dd3f0d5de6d0655a"
+  },
+  "passages": 57638,
+  "results": [
+    {
+      "split": "validation",
+      "query_prefix": true,
+      "ndcg@10": 0.41057996775402844,
+      "mrr@10": 0.4911563492063492,
+      "recall@10": 0.479231524031524,
+      "queries": 500
+    }
+  ]
+}

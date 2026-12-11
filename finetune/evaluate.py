@@ -77,10 +77,13 @@ def main():
     parser.add_argument("--model", required=True)
     parser.add_argument("--revision", default=None)
     parser.add_argument("--out", required=True, type=Path)
+    parser.add_argument("--validation-only", action="store_true", help="leave the test split untouched")
     args = parser.parse_args()
 
     torch.manual_seed(42)
     model = SentenceTransformer(args.model, revision=args.revision, device="cpu")
+    # Always score at 512 tokens, whatever length the model was trained at.
+    model.max_seq_length = 512
     pooling = model[1].get_config_dict()
     print(f"pooling: {pooling}, max tokens: {model.max_seq_length}", flush=True)
 
@@ -94,6 +97,8 @@ def main():
     # The prefix is fixed in advance from the model card. The no-prefix run is only
     # for comparison with the current RAG system, and only on validation.
     runs = [("validation", QUERY_PREFIX), ("test", QUERY_PREFIX), ("validation", "")]
+    if args.validation_only:
+        runs = [("validation", QUERY_PREFIX)]
     results = []
     for split, prefix in runs:
         row = {"split": split, "query_prefix": bool(prefix)}

@@ -57,6 +57,7 @@ def main():
     parser.add_argument("--epochs", type=int, default=1)
     parser.add_argument("--trial", type=int, default=0, help="stop after this many steps and report speed")
     parser.add_argument("--max-seq-length", type=int, default=512)
+    parser.add_argument("--resume", action="store_true", help="continue from the last checkpoint")
     args = parser.parse_args()
 
     set_seed(SEED)
@@ -82,7 +83,10 @@ def main():
         seed=SEED,
         data_seed=SEED,
         use_cpu=True,
-        save_strategy="no",
+        # Keep one recent checkpoint so a crash does not lose the whole run.
+        save_strategy="no" if args.trial else "steps",
+        save_steps=100,
+        save_total_limit=1,
         logging_steps=1 if args.trial else 20,
         report_to="none",
     )
@@ -97,7 +101,7 @@ def main():
         loss=MultipleNegativesRankingLoss(model),
         callbacks=[timer],
     )
-    trainer.train()
+    trainer.train(resume_from_checkpoint=args.resume or None)
 
     if args.trial:
         # The first steps include one-off warm-up costs, so leave them out.
@@ -106,7 +110,7 @@ def main():
         print(f"max_seq_length {args.max_seq_length}: {seconds:.1f} s per step, "
               f"about {seconds * steps_per_epoch / 60:.0f} min per epoch")
     else:
-        final = OUTPUT_DIR / f"bge-small-fiqa-{args.epochs}ep"
+        final = OUTPUT_DIR / f"bge-small-fiqa-{args.epochs}ep-{args.max_seq_length}"
         model.save_pretrained(str(final))
         print(f"saved tuned model to {final}")
 

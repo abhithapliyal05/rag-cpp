@@ -69,6 +69,7 @@ def score(model, passage_ids, passage_vectors, questions, relevant, prefix):
     per_query = [metrics([passage_ids[i] for i in row], relevant[q]) for q, row in zip(qids, top)]
     result = {name: sum(m[name] for m in per_query) / len(per_query) for name in per_query[0]}
     result["queries"] = len(qids)
+    result["per_query"] = dict(zip(qids, per_query))
     return result
 
 
@@ -78,6 +79,7 @@ def main():
     parser.add_argument("--revision", default=None)
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--validation-only", action="store_true", help="leave the test split untouched")
+    parser.add_argument("--test-only", action="store_true", help="final score for the one chosen model")
     args = parser.parse_args()
 
     torch.manual_seed(42)
@@ -99,11 +101,13 @@ def main():
     runs = [("validation", QUERY_PREFIX), ("test", QUERY_PREFIX), ("validation", "")]
     if args.validation_only:
         runs = [("validation", QUERY_PREFIX)]
+    if args.test_only:
+        runs = [("test", QUERY_PREFIX)]
     results = []
     for split, prefix in runs:
         row = {"split": split, "query_prefix": bool(prefix)}
         row.update(score(model, passage_ids, passage_vectors, questions, splits[split], prefix))
-        print(row, flush=True)
+        print({k: v for k, v in row.items() if k != "per_query"}, flush=True)
         results.append(row)
 
     args.out.parent.mkdir(parents=True, exist_ok=True)

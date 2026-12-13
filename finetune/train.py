@@ -5,7 +5,9 @@
 """
 
 import argparse
+import json
 import math
+import random
 import time
 from pathlib import Path
 
@@ -30,15 +32,23 @@ WARMUP_SHARE = 0.1
 OUTPUT_DIR = Path(__file__).parent / "runs"
 
 
-def training_pairs():
-    """(query, correct passage) pairs from the train split only, empty passages dropped."""
+def training_pairs(negatives_file=None):
+    """(query, correct passage) pairs from the train split only, empty passages dropped.
+
+    With negatives_file, each pair also gets one wrong passage that looks right.
+    """
     passages, questions, splits = load_fiqa()
-    rows = [
-        {"query": questions[qid], "positive": passages[pid]}
-        for qid, relevant in splits["train"].items()
-        for pid in sorted(relevant)
-        if passages[pid]
-    ]
+    negatives = json.loads(Path(negatives_file).read_text(encoding="utf-8")) if negatives_file else None
+    pick = random.Random(SEED)
+    rows = []
+    for qid, relevant in splits["train"].items():
+        for pid in sorted(relevant):
+            if not passages[pid]:
+                continue
+            row = {"query": questions[qid], "positive": passages[pid]}
+            if negatives:
+                row["negative"] = passages[pick.choice(negatives[qid])]
+            rows.append(row)
     return Dataset.from_list(rows)
 
 
@@ -60,11 +70,14 @@ def main():
     parser.add_argument("--resume", action="store_true", help="continue from the last checkpoint")
     # The library default is 0.05; the bge model card says it was trained with 0.01.
     parser.add_argument("--temperature", type=float, default=0.05)
+    parser.add_argument("--hard-negatives", help="file written by mine_negatives.py")
     args = parser.parse_args()
     name = f"bge-small-fiqa-{args.epochs}ep-{args.max_seq_length}-t{args.temperature}"
+    if args.hard_negatives:
+        name += "-hn"
 
     set_seed(SEED)
-    pairs = training_pairs()
+    pairs = training_pairs(args.hard_negatives)
     steps_per_epoch = math.ceil(len(pairs) / BATCH_SIZE)
     total_steps = args.trial or steps_per_epoch * args.epochs
     print(f"training pairs: {len(pairs)}, steps per epoch: about {steps_per_epoch}", flush=True)

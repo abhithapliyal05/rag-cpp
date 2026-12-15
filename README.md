@@ -10,9 +10,11 @@ Measured on a 33-question hand-written evaluation set spanning four systems pape
 
 | Stage | Recall@3 | MRR | Faithfulness (1–5) |
 |---|---|---|---|
-| Dense vector search only | 32/33 (97.0%) | 0.866 | — |
-| + Hybrid search (BM25 + RRF) | 33/33 (100%) | 0.904 | 5.0 |
+| Dense vector search only | 32/33 (97.0%) | 0.869 | — |
+| + Hybrid search (BM25 + RRF) | 33/33 (100%) | 0.899 | 5.0 |
 | + Cross-encoder reranking | 33/33 (100%) | 0.939 | 5.0 |
+
+*MRR figures are from the current code, which embeds questions with the bge query prefix (re-measured on the same 33 questions; raw outputs in `eval/results-after-prefix.txt`). Before the prefix change the dense and hybrid MRR were 0.866 and 0.919; the reranked 0.939 is identical either way. The Recall@3 column is carried over from the earlier per-stage run and was not re-measured per stage.*
 
 **Recall@3** — did the correct passage appear in the top 3 retrieved chunks, checked against both source document and expected keywords/section.
 **MRR (Mean Reciprocal Rank)** — added once recall@3 saturated at 100% and could no longer show further improvement; rewards ranking the correct chunk *earlier*, not just present. Computed identically across all three stages from the same candidate pools for a direct comparison.

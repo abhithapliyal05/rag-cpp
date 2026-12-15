@@ -10,9 +10,11 @@ Measured on a 33-question hand-written evaluation set spanning four systems pape
 
 | Stage | Recall@3 | MRR | Faithfulness (1–5) |
 |---|---|---|---|
-| Dense vector search only | 32/33 (97.0%) | 0.866 | — |
-| + Hybrid search (BM25 + RRF) | 33/33 (100%) | 0.904 | 5.0 |
-| + Cross-encoder reranking | 33/33 (100%) | 0.939 | 5.0 |
+| Dense vector search only | 31/33 (93.9%) | 0.869 | — |
+| + Hybrid search (BM25 + RRF) | 33/33 (100%) | 0.899 | — |
+| + Cross-encoder reranking | 33/33 (100%) | 0.939 | 5.0 (21 of 33 scored) |
+
+Re-measured on 2026-12-15 with the current code, which embeds questions with the bge query prefix (raw output: `eval/results-after-prefix.txt`). Before the prefix change the same eval gave dense 32/33 and MRR 0.866, hybrid MRR 0.919, reranked MRR 0.939 (`eval/results-before-prefix.txt`). An earlier version of this table showed hybrid MRR 0.904, which the pre-prefix code no longer reproduces. Faithfulness is the judge's average over the questions Gemini answered; its free tier errored on the rest, so it is not compared between runs. First-stage differences of about 0.02 are within the noise of 33 questions; the final reranked results are identical before and after the prefix change.
 
 **Recall@3** — did the correct passage appear in the top 3 retrieved chunks, checked against both source document and expected keywords/section.
 **MRR (Mean Reciprocal Rank)** — added once recall@3 saturated at 100% and could no longer show further improvement; rewards ranking the correct chunk *earlier*, not just present. Computed identically across all three stages from the same candidate pools for a direct comparison.

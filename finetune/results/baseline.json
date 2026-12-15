@@ -1,0 +1,35 @@
+{
+  "model": "BAAI/bge-small-en-v1.5",
+  "model_revision": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a",
+  "dataset_revisions": {
+    "BeIR/fiqa": "979c07a7cb5ccc6ca009792241fa1250b98055dd",
+    "BeIR/fiqa-qrels": "252958f2d646e22cab6d0c72dd3f0d5de6d0655a"
+  },
+  "passages": 57638,
+  "results": [
+    {
+      "split": "validation",
+      "query_prefix": true,
+      "ndcg@10": 0.40941721336053016,
+      "mrr@10": 0.48795714285714287,
+      "recall@10": 0.47665850815850813,
+      "queries": 500
+    },
+    {
+      "split": "test",
+      "query_prefix": true,
+      "ndcg@10": 0.40347442843300146,
+      "mrr@10": 0.48786130707427,
+      "recall@10": 0.46387864107771515,
+      "queries": 648
+    },
+    {
+      "split": "validation",
+      "query_prefix": false,
+      "ndcg@10": 0.39915746479289843,
+      "mrr@10": 0.4756579365079365,
+      "recall@10": 0.4655878010878011,
+      "queries": 500
+    }
+  ]
+}

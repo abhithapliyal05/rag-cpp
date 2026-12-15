@@ -1,0 +1,172 @@
+--- q1: "What are the two main functions a MapReduce programmer must implement?" ---
+[recall: PASS] [dense RR: 1 -> hybrid RR: 1 -> reranked RR: 1]
+[faithfulness: 5/5] The context explicitly states that the user expresses the computation as two functions, Map and Reduce, which is directly supported by both source [1] and source [2].
+  answer: The two main functions a MapReduce programmer must implement are the Map function and the Reduce function [1].
+
+--- q2: "How does MapReduce handle worker machine failures?" ---
+[recall: PASS] [dense RR: 1 -> hybrid RR: 1 -> reranked RR: 1]
+[faithfulness: 5/5] Every claim made in the answer is directly supported by the provided text segments.
+  answer: MapReduce handles worker machine failures through the following processes:
+
+*   **Detection:** The master periodically pings every worker; if a worker does not respond within a specific timeframe, the...
+
+--- q3: "What is the purpose of the combiner function in MapReduce?" ---
+[recall: PASS] [dense RR: 1 -> hybrid RR: 1 -> reranked RR: 1]
+[faithfulness: 5/5] Every claim in the answer is directly supported by the provided context sections.
+  answer: The purpose of the combiner function is to perform partial merging of intermediate data before it is sent over the network [2]. This process is beneficial when there is significant repetition in the i...
+
+--- q4: "How are map task outputs partitioned among reduce tasks in MapReduce?" ---
+[recall: PASS] [dense RR: 1 -> hybrid RR: 0.5 -> reranked RR: 1]
+[faithfulness: ERROR] Gemini did not return a candidate response
+
+--- q5: "What is a backup task in MapReduce and why is it used?" ---
+[recall: PASS] [dense RR: 1 -> hybrid RR: 1 -> reranked RR: 1]
+[faithfulness: ERROR] Gemini did not return a candidate response
+
+--- q6: "How does the MapReduce master account for data locality when scheduling map tasks?" ---
+[recall: PASS] [dense RR: 1 -> hybrid RR: 1 -> reranked RR: 1]
+[faithfulness: ERROR] Gemini did not return a candidate response
+
+--- q7: "What ordering guarantee does MapReduce provide within a reduce partition?" ---
+[recall: PASS] [dense RR: 1 -> hybrid RR: 1 -> reranked RR: 1]
+[faithfulness: 5/5] The answer directly reflects the information provided in section 4.2 of the context, stating that intermediate key/value pairs are processed in increasing key order within a partition.
+  answer: Within a given partition, MapReduce guarantees that intermediate key/value pairs are processed in increasing key order [1].
+
+--- q8: "What benchmarks did the MapReduce paper use to evaluate performance?" ---
+[recall: PASS] [dense RR: 1 -> hybrid RR: 0.333333 -> reranked RR: 1]
+[faithfulness: 5/5] The answer accurately reflects the information provided in source [1], which explicitly identifies these two specific computations used for performance measurement.
+  answer: To evaluate performance, the MapReduce paper used two computations: one that searches through approximately one terabyte of data for a particular pattern, and another that sorts approximately one tera...
+
+--- q9: "What is the default chunk size in GFS and why was it chosen to be large?" ---
+[recall: PASS] [dense RR: 0.5 -> hybrid RR: 0.5 -> reranked RR: 0.5]
+[faithfulness: 5/5] Every claim made in the answer is directly supported by the provided text in section 2.5.
+  answer: The default chunk size in GFS is 64 MB [2]. This large size was chosen for several advantages:
+
+*   It reduces the client's need to interact with the master, as reads and writes on the same chunk requ...
+
+--- q10: "How many replicas does GFS typically keep for each chunk?" ---
+[recall: PASS] [dense RR: 1 -> hybrid RR: 1 -> reranked RR: 1]
+[faithfulness: 5/5] The provided context explicitly states in all three cited sources that the default number of replicas for each chunk is three.
+  answer: GFS typically keeps three replicas for each chunk by default [1, 2, 3].
+
+--- q11: "What is the role of the GFS master server?" ---
+[recall: PASS] [dense RR: 1 -> hybrid RR: 1 -> reranked RR: 0.5]
+[faithfulness: 5/5] Every claim in the answer is directly supported by the information provided in source [2].
+  answer: The GFS master server maintains all file system metadata, which includes the namespace, access control information, the mapping from files to chunks, and the current locations of chunks [2]. Additiona...
+
+--- q12: "How does GFS ensure high availability of the master?" ---
+[recall: PASS] [dense RR: 1 -> hybrid RR: 1 -> reranked RR: 1]
+[faithfulness: 5/5] Every claim in the answer is directly supported by the provided text in sections [1] and [3].
+  answer: GFS ensures high availability of the master by keeping the master state small and fully replicating it on other machines [1, 3]. Additionally, high availability for reads is currently provided by a sh...
+
+--- q13: "What is a lease in GFS and what is its purpose?" ---
+[recall: PASS] [dense RR: 0.142857 -> hybrid RR: 0.5 -> reranked RR: 1]
+[faithfulness: 5/5] Every claim made in the answer is directly supported by the provided text in section 3.1.
+  answer: In GFS, a lease is a mechanism where the master grants one of a chunk's replicas the status of "primary" [3]. The purpose of a lease is to maintain a consistent mutation order across all replicas [3]....
+
+--- q14: "How does GFS detect stale chunk replicas?" ---
+[recall: PASS] [dense RR: 1 -> hybrid RR: 1 -> reranked RR: 1]
+[faithfulness: 5/5] Every claim made in the answer is directly supported by the provided source segments.
+  answer: GFS detects stale chunk replicas by using chunk version numbers [1, 3]. For each chunk, the master maintains a version number to distinguish between up-to-date and stale replicas [3]. Whenever the mas...
+
+--- q15: "What is the purpose of GFS's atomic record append operation?" ---
+[recall: PASS] [dense RR: 1 -> hybrid RR: 1 -> reranked RR: 1]
+[faithfulness: 5/5] Every claim in the answer is directly supported by the provided context segments.
+  answer: The purpose of GFS's atomic record append operation is to allow multiple clients to append data to the same file concurrently while guaranteeing the atomicity of each individual client's append [1, 2]...
+
+--- q16: "What consistency model does GFS provide for concurrent writes to the same region?" ---
+[recall: PASS] [dense RR: 1 -> hybrid RR: 1 -> reranked RR: 1]
+[faithfulness: 5/5] The answer accurately reflects the provided context by noting the existence of a 'relaxed consistency model' and an 'atomic append' operation, while correctly identifying that the text does not detail the specific behavior for concurrent writes to the same region.
+  answer: The provided context does not explicitly define the consistency model for concurrent writes to the same region, other than stating that GFS has a "relaxed consistency model" [2, 3]. While the context ...
+
+--- q17: "What consistency model does Dynamo prioritize, and why?" ---
+[recall: PASS] [dense RR: 1 -> hybrid RR: 1 -> reranked RR: 1]
+[faithfulness: 5/5] The answer accurately reflects the information in the provided text, which states that Dynamo prioritizes high availability over ACID consistency because ACID guarantees often result in poor availability.
+  answer: Dynamo prioritizes high availability over consistency [1, 2, 3]. It is designed to trade off consistency—the "C" in ACID—in order to achieve high availability, as experience at Amazon has shown th...
+
+--- q18: "What technique does Dynamo use to distribute data across nodes?" ---
+[recall: PASS] [dense RR: 1 -> hybrid RR: 1 -> reranked RR: 1]
+[faithfulness: 5/5] Every claim in the answer is explicitly supported by the provided text in sections 4.2 and section 4.
+  answer: Dynamo uses consistent hashing to distribute data across multiple storage hosts [1]. This partitioning scheme treats the output range of a hash function as a circular space or "ring," where each node ...
+
+--- q19: "What are vector clocks used for in Dynamo?" ---
+[recall: PASS] [dense RR: 1 -> hybrid RR: 1 -> reranked RR: 1]
+[faithfulness: 5/5] The answer directly reflects information provided in source [1], which explicitly states that Dynamo uses vector clocks to capture causality between different versions of the same object.
+  answer: In Dynamo, vector clocks are used to capture the causality between different versions of the same object [1].
+
+--- q20: "What is hinted handoff in Dynamo?" ---
+[recall: PASS] [dense RR: 1 -> hybrid RR: 1 -> reranked RR: 1]
+[faithfulness: ERROR] Gemini did not return a candidate response
+
+--- q21: "How does Dynamo detect and repair replica divergence?" ---
+[recall: PASS] [dense RR: 0.2 -> hybrid RR: 1 -> reranked RR: 1]
+[faithfulness: 5/5] Every claim made in the answer is directly supported by the provided text segments.
+  answer: Dynamo detects inconsistencies between replicas using Merkle trees [1]. A Merkle tree is a hash tree where leaf nodes are hashes of individual key values, and parent nodes are hashes of their children...
+
+--- q22: "What do the parameters N, R, and W mean in Dynamo?" ---
+[recall: PASS] [dense RR: 1 -> hybrid RR: 1 -> reranked RR: 1]
+[faithfulness: 5/5] Every definition provided in the answer is directly supported by the cited sections of the context.
+  answer: In Dynamo, the parameters are defined as follows:
+
+*   **N**: Represents the number of replicas for each object, which determines the durability of the object [1].
+*   **R**: The minimum number of nod...
+
+--- q23: "How does Dynamo achieve decentralized failure detection?" ---
+[recall: PASS] [dense RR: 0.333333 -> hybrid RR: 1 -> reranked RR: 0.5]
+[faithfulness: ERROR] Gemini did not return a candidate response
+
+--- q24: "What problem does Dynamo primarily solve for Amazon's platform?" ---
+[recall: PASS] [dense RR: 1 -> hybrid RR: 1 -> reranked RR: 1]
+[faithfulness: ERROR] Gemini did not return a candidate response
+
+--- q25: "What are the three states a Raft server can be in?" ---
+[recall: PASS] [dense RR: 1 -> hybrid RR: 1 -> reranked RR: 1]
+[faithfulness: 5/5] The answer directly reflects the information provided in the first section of the context.
+  answer: At any given time, a Raft server can be in one of three states: leader, follower, or candidate [1].
+
+--- q26: "What is the purpose of randomized election timeouts in Raft?" ---
+[recall: PASS] [dense RR: 1 -> hybrid RR: 1 -> reranked RR: 1]
+[faithfulness: 5/5] Every claim made in the answer is directly supported by the provided source segments [1] and [3].
+  answer: The purpose of randomized election timeouts in Raft is to prevent split votes from occurring and to ensure they are resolved quickly [1]. By choosing timeouts randomly from a fixed interval, the algor...
+
+--- q27: "How does Raft guarantee a newly elected leader has all committed log entries?" ---
+[recall: PASS] [dense RR: 0.5 -> hybrid RR: 0.333333 -> reranked RR: 1]
+[faithfulness: ERROR] Gemini did not return a candidate response
+
+--- q28: "How does Raft handle cluster membership changes safely?" ---
+[recall: PASS] [dense RR: 0.5 -> hybrid RR: 1 -> reranked RR: 0.5]
+[faithfulness: ERROR] Gemini did not return a candidate response
+
+--- q29: "What is log compaction in Raft and why is it needed?" ---
+[recall: PASS] [dense RR: 1 -> hybrid RR: 1 -> reranked RR: 1]
+[faithfulness: 5/5] Every claim in the answer is directly supported by the provided context segments.
+  answer: Log compaction is a mechanism used in Raft to discard obsolete information that has accumulated in the log [2]. The simplest approach to compaction is snapshotting, where the entire current system sta...
+
+--- q30: "What two RPCs does the Raft protocol define?" ---
+[recall: PASS] [dense RR: 1 -> hybrid RR: 1 -> reranked RR: 1]
+[faithfulness: ERROR] Gemini did not return a candidate response
+
+--- q31: "In the Raft user study, how many of the 43 students understood Raft better than Paxos?" ---
+[recall: PASS] [dense RR: 0.5 -> hybrid RR: 0.5 -> reranked RR: 1]
+[faithfulness: ERROR] Gemini did not return a candidate response
+
+--- q32: "What triggers a Raft follower to start an election?" ---
+[recall: PASS] [dense RR: 1 -> hybrid RR: 1 -> reranked RR: 1]
+[faithfulness: ERROR] Gemini did not return a candidate response
+
+--- q33: "What is the time complexity of quicksort?" ---
+[SKIP-OOS] out-of-scope, review manually
+
+--- q34: "How does Kubernetes schedule pods onto nodes?" ---
+[SKIP-OOS] out-of-scope, review manually
+
+--- q35: "How do GFS and Dynamo differ in the consistency guarantees they provide to clients?" ---
+[recall: PASS] [dense RR: 1 -> hybrid RR: 1 -> reranked RR: 1]
+[faithfulness: ERROR] Gemini did not return a candidate response
+
+
+=== Recall@3: 33/33 (100%) ===
+=== MRR (dense only): 0.868975 ===
+=== MRR (hybrid search): 0.89899 ===
+=== MRR (after reranking): 0.939394 ===
+=== Avg Faithfulness: 5/5 (21 scored) ===

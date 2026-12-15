@@ -80,7 +80,7 @@ int main() {
             json body = json::parse(req.body);
             std::string question = body.at("question").get<std::string>();
 
-            std::vector<float> query_embedding = get_embedding(curl, question);
+            std::vector<float> query_embedding = get_query_embedding(curl, question);
             std::string embedding_literal = embedding_to_pgvector_literal(query_embedding);
 
             pqxx::connection conn(get_pg_connection_string());

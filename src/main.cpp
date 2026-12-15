@@ -20,7 +20,7 @@ int main() {
     std::getline(std::cin, query);
 
     try {
-        std::vector<float> query_embedding = get_embedding(curl, query);
+        std::vector<float> query_embedding = get_query_embedding(curl, query);
         std::string embedding_literal = embedding_to_pgvector_literal(query_embedding);
 
         pqxx::connection conn(

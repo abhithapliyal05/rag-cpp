@@ -20,7 +20,7 @@ inline size_t write_callback(void *contents, size_t size, size_t nmemb, std::str
 // Calls llama-server's embedding endpoint for one string, returns the 384-dim vector.
 // Truncates oversized input defensively rather than failing outright -- see Day 5 notes
 // on the 512-token context limit of the embedding model.
-inline std::vector<float> get_embedding(CURL *curl, const std::string &text) {
+inline std::vector<float> get_embedding(CURL *curl, const std::string &text, const std::string &prefix = "") {
     std::string input_text = text;
     const size_t max_chars = 1400;
     if (input_text.size() > max_chars) {
@@ -29,7 +29,7 @@ inline std::vector<float> get_embedding(CURL *curl, const std::string &text) {
         input_text = input_text.substr(0, max_chars);
     }
 
-    json request_body = {{"input", input_text}};
+    json request_body = {{"input", prefix + input_text}};
     std::string request_str = request_body.dump();
 
     std::string response_str;
@@ -65,6 +65,14 @@ inline std::vector<float> get_embedding(CURL *curl, const std::string &text) {
     }
 
     return response_json["data"][0]["embedding"].get<std::vector<float>>();
+}
+
+// bge-small-en-v1.5 was trained to search with this instruction in front of the *question*;
+// passages are embedded as plain text. Using it on questions only is what the model card says.
+inline const std::string QUERY_PREFIX = "Represent this sentence for searching relevant passages: ";
+
+inline std::vector<float> get_query_embedding(CURL *curl, const std::string &question) {
+    return get_embedding(curl, question, QUERY_PREFIX);
 }
 
 // pgvector accepts a text literal like "[0.1,0.2,0.3]" for a vector column.

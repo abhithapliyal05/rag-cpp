@@ -121,7 +121,7 @@ int main() {
     const int k = 3;
 
     for (const auto &q : questions) {
-        std::vector<float> embedding = get_embedding(curl, q.query);
+        std::vector<float> embedding = get_query_embedding(curl, q.query);
         std::string embedding_literal = embedding_to_pgvector_literal(embedding);
 
                         pqxx::work txn(conn);
